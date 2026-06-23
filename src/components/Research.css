@@ -1,0 +1,78 @@
+.research-section {
+  padding: 120px 0;
+  background-color: var(--bg-deep); 
+  border-top: 1px solid var(--border-sharp);
+  border-bottom: 1px solid var(--border-sharp);
+}
+
+.inverted-title {
+  color: var(--text-main);
+  border-bottom: 2px solid var(--border-sharp);
+}
+
+.research-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-sharp);
+}
+
+.research-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 40px;
+  border-bottom: 1px solid var(--border-sharp);
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: none; 
+}
+
+.research-row:last-child {
+  border-bottom: none;
+}
+
+.research-info {
+  flex: 2;
+  padding-right: 20px;
+}
+
+.research-title {
+  font-size: 1.8rem;
+  font-weight: 900;
+  margin-bottom: 10px;
+  line-height: 1.2;
+}
+
+.research-author {
+  font-family: monospace;
+  font-size: 0.9rem;
+  font-weight: bold;
+}
+
+.research-math {
+  flex: 1;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+.research-action {
+  font-family: monospace;
+  font-weight: 900;
+  font-size: 1.2rem;
+}
+
+/* Hover State - Instant Inversion */
+.research-row:hover {
+  background-color: var(--text-main);
+  color: var(--bg-deep);
+}
+
+@media (max-width: 900px) {
+  .research-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+}

@@ -1,0 +1,89 @@
+.nav-trigger {
+  position: fixed;
+  top: 40px;
+  right: 40px;
+  z-index: 100;
+  background: none;
+  border: none;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: transform var(--transition-fast);
+  mix-blend-mode: difference; /* Ensures visibility over any background */
+}
+
+.nav-trigger:hover {
+  transform: scale(1.1);
+}
+
+.nav-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--bg-deep); /* Stark black */
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Instant snap, no smooth sliding */
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.nav-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.nav-menu {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  gap: 20px;
+}
+
+.nav-link {
+  font-size: 6vw; /* Gigantic text */
+  font-weight: 900;
+  color: var(--text-main);
+  text-decoration: none;
+  text-transform: uppercase;
+  line-height: 1;
+  position: relative;
+  transition: color var(--transition-fast);
+}
+
+.nav-link::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -20px;
+  right: -20px;
+  height: 20px;
+  background-color: var(--text-main);
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: left;
+  transition: transform var(--transition-fast);
+  z-index: -1;
+}
+
+.nav-link:hover {
+  color: var(--bg-deep);
+}
+
+.nav-link:hover::before {
+  transform: translateY(-50%) scaleX(1);
+}
+
+@media (max-width: 768px) {
+  .nav-trigger {
+    top: 20px;
+    right: 20px;
+  }
+  .nav-link {
+    font-size: 10vw;
+  }
+}

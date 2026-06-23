@@ -1,0 +1,71 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+
+:root {
+  /* Brutalist Palette */
+  --bg-deep: #000000;
+  --bg-panel: #111111;
+  --bg-panel-hover: #1a1a1a;
+  --text-main: #ffffff;
+  --text-muted: #888888;
+  --border-sharp: #333333;
+  --accent-color: #ffffff;
+  
+  /* Sharp Transitions */
+  --ease-brutal: cubic-bezier(0.19, 1, 0.22, 1);
+  --transition-fast: 0.2s var(--ease-brutal);
+  --transition-snap: 0.4s cubic-bezier(0, 0, 0, 1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  overflow-x: hidden;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Sharp, brutalist scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-deep);
+  border-left: 1px solid var(--border-sharp);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-sharp);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-main);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+
+/* Base structural classes */
+.brutalist-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-sharp);
+}
+
+.brutalist-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+@media (max-width: 768px) {
+  .brutalist-container {
+    padding: 0 20px;
+  }
+}

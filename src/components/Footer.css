@@ -1,0 +1,135 @@
+.footer-section {
+  padding: 80px 20px 40px;
+  position: relative;
+  z-index: 5;
+  background: linear-gradient(to bottom, transparent, rgba(5, 8, 15, 0.9));
+  overflow: hidden;
+}
+
+.footer-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 40px;
+}
+
+.footer-brand {
+  max-width: 300px;
+}
+
+.footer-logo {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 10px;
+  position: relative;
+  display: inline-block;
+}
+
+/* Subtle pulse on logo */
+.footer-logo::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 120%;
+  height: 120%;
+  background: radial-gradient(circle, rgba(0, 210, 255, 0.1) 0%, transparent 70%);
+  transform: translate(-50%, -50%);
+  z-index: -1;
+  animation: pulse-glow 3s infinite;
+}
+
+.footer-tagline {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.footer-links {
+  display: flex;
+  gap: 60px;
+}
+
+.link-column h4 {
+  color: #fff;
+  margin-bottom: 20px;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.link-column a {
+  display: block;
+  color: var(--text-muted);
+  text-decoration: none;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+  transition: all var(--transition-fast);
+  position: relative;
+}
+
+/* Link hover with subtle lift and glow */
+.link-column a:hover {
+  color: var(--color-primary-glow);
+  transform: translateY(-2px);
+  text-shadow: 0 0 8px rgba(0, 210, 255, 0.4);
+}
+
+.footer-bottom {
+  max-width: 1200px;
+  margin: 60px auto 0;
+  text-align: center;
+  position: relative;
+}
+
+.footer-divider {
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.1), transparent);
+  margin-bottom: 20px;
+}
+
+.footer-bottom p {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+/* Upward moving light trails */
+.footer-trails {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.trail {
+  position: absolute;
+  width: 1px;
+  height: 100px;
+  background: linear-gradient(to top, transparent, rgba(0, 210, 255, 0.3), transparent);
+  animation: trail-up 4s infinite linear;
+}
+
+.t-1 { left: 10%; animation-delay: 0s; }
+.t-2 { left: 80%; animation-delay: 2s; height: 150px; background: linear-gradient(to top, transparent, rgba(192, 192, 192, 0.2), transparent); }
+
+@keyframes trail-up {
+  0% { transform: translateY(50px); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateY(-150px); opacity: 0; }
+}
+
+@media (max-width: 768px) {
+  .footer-content {
+    flex-direction: column;
+  }
+  .footer-links {
+    flex-wrap: wrap;
+    gap: 30px;
+  }
+}

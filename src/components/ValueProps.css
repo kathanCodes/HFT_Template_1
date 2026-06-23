@@ -1,0 +1,103 @@
+.value-props-section {
+  padding: 120px 0;
+  background-color: var(--bg-deep);
+  border-top: 1px solid var(--border-sharp);
+}
+
+.vp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0;
+  border: 1px solid var(--border-sharp);
+}
+
+.vp-brutal-card {
+  position: relative;
+  background-color: var(--bg-deep);
+  border: 1px solid var(--border-sharp);
+  padding: 40px;
+  cursor: pointer;
+}
+
+.vp-card-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.vp-number {
+  font-family: monospace;
+  font-size: 1.2rem;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+  transition: color 0ms; /* Instant mechanical transition */
+}
+
+.vp-icon-wrapper {
+  margin-bottom: 20px;
+  width: 48px;
+  height: 48px;
+}
+
+.vp-svg {
+  width: 100%;
+  height: 100%;
+  color: var(--text-main);
+  transition: color 0ms;
+}
+
+/* Exploding SVG Parts */
+.svg-part {
+  transition: transform 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+  will-change: transform;
+  transform-origin: center;
+}
+
+.vp-brutal-card:hover .part-1 { transform: translate(-3px, -3px) scale(0.8); }
+.vp-brutal-card:hover .part-2 { transform: translate(3px, -3px) scale(0.8); }
+.vp-brutal-card:hover .part-3 { transform: translate(3px, 3px) scale(0.8); }
+.vp-brutal-card:hover .part-4 { transform: translate(-3px, 3px) scale(0.8); }
+
+.vp-title {
+  font-size: 2.5rem;
+  color: var(--text-main);
+  margin-bottom: 20px;
+  transition: color 0ms;
+}
+
+.vp-desc {
+  font-size: 1rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  transition: color 0ms;
+}
+
+/* The Hover Wipe Element using Clip Path */
+.vp-hover-wipe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--text-main);
+  z-index: 1;
+  /* Start hidden via clip-path (shutter closed at left) */
+  clip-path: polygon(0 0, 0 0, 0 100%, 0% 100%);
+  transition: clip-path 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+  will-change: clip-path;
+}
+
+/* Hover Interactions */
+.vp-brutal-card:hover .vp-hover-wipe {
+  /* Snap to full coverage */
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.vp-brutal-card:hover .vp-number,
+.vp-brutal-card:hover .vp-title,
+.vp-brutal-card:hover .vp-desc,
+.vp-brutal-card:hover .vp-svg {
+  color: var(--bg-deep);
+}

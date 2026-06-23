@@ -1,0 +1,62 @@
+.preloader-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: #000;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  /* Start with full coverage */
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  transition: clip-path 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+  will-change: clip-path;
+}
+
+/* The Horizontal Shutter Split */
+.preloader-overlay.shatter {
+  /* Opens from the center horizontally */
+  clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+}
+
+.preloader-video {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  min-width: 100%;
+  min-height: 100%;
+  width: auto;
+  height: auto;
+  transform: translateX(-50%) translateY(-50%);
+  z-index: 0;
+  object-fit: cover;
+  /* Highly aggressive filtering for B&W raw look */
+  filter: grayscale(100%) contrast(150%) brightness(0.6);
+  mix-blend-mode: screen;
+}
+
+.preloader-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  mix-blend-mode: difference;
+}
+
+.preloader-counter {
+  font-size: 15vw;
+  font-weight: 900;
+  color: #fff;
+  line-height: 1;
+  font-variant-numeric: tabular-nums; /* Keeps numbers from shifting horizontally */
+}
+
+.preloader-label {
+  font-family: monospace;
+  font-size: 1.5rem;
+  color: #fff;
+  letter-spacing: 0.5em;
+  margin-top: 10px;
+}
