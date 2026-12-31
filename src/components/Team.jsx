@@ -1,48 +1,37 @@
-import React from 'react';
-import './Team.css';
+import { TEAM } from '../content'
+import './Team.css'
 
 const Team = () => {
-  const teamData = [
-    {
-      id: 1,
-      name: "ELENA ROSTOVA",
-      role: "CHIEF QUANT ARCHITECT",
-      image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=800&h=1200&fit=crop&q=80&sat=-100&con=20"
-    },
-    {
-      id: 2,
-      name: "MARCUS VANCE",
-      role: "HEAD OF INFRASTRUCTURE",
-      image: "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=800&h=1200&fit=crop&q=80&sat=-100&con=20"
-    },
-    {
-      id: 3,
-      name: "SARAH CHEN",
-      role: "SECURITY SYSTEMS LEAD",
-      image: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=800&h=1200&fit=crop&q=80&sat=-100&con=20"
-    }
-  ];
-
   return (
-    <section className="team-section brutalist-section">
+    <section className="team-section brutalist-section" id="team" aria-labelledby="team-title">
       <div className="brutalist-container">
-        <h2 className="section-title">The Brain Trust</h2>
-        <div className="team-grid">
-          {teamData.map((member) => (
-            <div key={member.id} className="team-portrait-card">
+        <h2 className="section-title" id="team-title">
+          The Brain Trust
+        </h2>
+        <ul className="team-grid">
+          {TEAM.map((member) => (
+            <li key={member.name} className="team-portrait-card">
               <div className="portrait-wrapper">
-                <img src={member.image} alt={member.name} className="portrait-image" />
+                <img
+                  src={member.image}
+                  alt={`Portrait of ${member.name}`}
+                  className="portrait-image"
+                  width="640"
+                  height="960"
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
               <div className="portrait-overlay">
                 <h3 className="portrait-name">{member.name}</h3>
-                <p className="portrait-role">{member.role}</p>
+                <p className="portrait-role">{member.role.toUpperCase()}</p>
               </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
-  );
-};
+  )
+}
 
-export default Team;
+export default Team

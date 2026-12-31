@@ -6,7 +6,7 @@
 
 .team-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 0;
   border: 1px solid var(--border-sharp);
 }
@@ -15,7 +15,6 @@
   position: relative;
   overflow: hidden;
   aspect-ratio: 3/4; /* Massive proportions */
-  cursor: pointer;
   background-color: var(--bg-deep);
   border: 1px solid var(--border-sharp);
 }
@@ -33,7 +32,7 @@
   transition: transform 0.6s cubic-bezier(0.19, 1, 0.22, 1);
   will-change: transform;
   /* High-shadow film texture */
-  filter: grayscale(100%) contrast(150%) brightness(0.8) drop-shadow(0 0 10px rgba(0,0,0,0.5));
+  filter: grayscale(100%) contrast(150%) brightness(0.8) drop-shadow(0 0 10px rgba(0, 0, 0, 0.5));
 }
 
 .team-portrait-card:hover .portrait-image {
@@ -73,8 +72,18 @@
   color: var(--text-muted);
 }
 
+/* Touch screens cannot hover: always show who is pictured. */
+@media (hover: none) {
+  .portrait-overlay {
+    transform: none;
+  }
+}
+
 @media (max-width: 768px) {
   .portrait-name {
     font-size: 2rem;
+  }
+  .portrait-overlay {
+    padding: 24px;
   }
 }
