@@ -1,49 +1,49 @@
-import React from 'react';
-import './Footer.css';
+import { FIRM, NAV } from '../content'
+import './Footer.css'
+
+const COLUMNS = [
+  { title: 'Technology', links: NAV.slice(0, 3) },
+  { title: 'Company', links: NAV.slice(3) },
+]
 
 const Footer = () => {
   return (
     <footer className="footer-section">
       <div className="footer-content">
         <div className="footer-brand">
-          <h2 className="footer-logo">ApexFlow</h2>
-          <p className="footer-tagline">Redefining Market Momentum</p>
+          <p className="footer-logo">{FIRM.name}</p>
+          <p className="footer-tagline">{FIRM.tagline}</p>
         </div>
-        
+
         <div className="footer-links">
-          <div className="link-column">
-            <h4>Technology</h4>
-            <a href="#">Infrastructure</a>
-            <a href="#">Algorithms</a>
-            <a href="#">Latency Stats</a>
-          </div>
-          <div className="link-column">
-            <h4>Company</h4>
-            <a href="#">About Us</a>
-            <a href="#">Careers</a>
-            <a href="#">Contact</a>
-          </div>
-          <div className="link-column">
-            <h4>Legal</h4>
-            <a href="#">Privacy Policy</a>
-            <a href="#">Terms of Service</a>
-            <a href="#">Compliance</a>
-          </div>
+          {COLUMNS.map((col) => (
+            <nav className="link-column" key={col.title} aria-label={col.title}>
+              <h2>{col.title}</h2>
+              {col.links.map((link) => (
+                <a key={link.href} href={link.href}>
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+          ))}
         </div>
       </div>
-      
+
       <div className="footer-bottom">
         <div className="footer-divider"></div>
-        <p>&copy; {new Date().getFullYear()} ApexFlow HFT. All rights reserved.</p>
-        
-        {/* Subtle background light trails */}
-        <div className="footer-trails">
+        <p className="footer-notice">{FIRM.notice}</p>
+        <p>
+          &copy; {new Date().getFullYear()} {FIRM.legalName} (fictional). Template by{' '}
+          <a href="https://github.com/kathanCodes">Kathan Zula</a>.
+        </p>
+
+        <div className="footer-trails" aria-hidden="true">
           <div className="trail t-1"></div>
           <div className="trail t-2"></div>
         </div>
       </div>
     </footer>
-  );
-};
+  )
+}
 
-export default Footer;
+export default Footer
