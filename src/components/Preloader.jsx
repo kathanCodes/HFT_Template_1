@@ -1,55 +1,53 @@
-import React, { useState, useEffect } from 'react';
-import './Preloader.css';
+import { useEffect, useRef, useState } from 'react'
+import './Preloader.css'
 
+const DURATION_MS = 1500
+const SHUTTER_MS = 400
+
+/** "System boot" counter that runs to 100% and then opens like a shutter. */
 const Preloader = ({ onComplete }) => {
-  const [progress, setProgress] = useState(0);
-  const [isShattering, setIsShattering] = useState(false);
+  const [progress, setProgress] = useState(0)
+  const [isShattering, setIsShattering] = useState(false)
+  const onCompleteRef = useRef(onComplete)
 
   useEffect(() => {
-    let startTimestamp = null;
-    const duration = 1500; // 1.5 seconds exact
+    onCompleteRef.current = onComplete
+  }, [onComplete])
+
+  useEffect(() => {
+    let rafId = 0
+    let timeoutId = 0
+    let start = 0
 
     const step = (timestamp) => {
-      if (!startTimestamp) startTimestamp = timestamp;
-      const progressTime = timestamp - startTimestamp;
-      const currentProgress = Math.min((progressTime / duration) * 100, 100);
-      
-      setProgress(currentProgress);
-
-      if (progressTime < duration) {
-        requestAnimationFrame(step);
+      if (!start) start = timestamp
+      const elapsed = timestamp - start
+      setProgress(Math.min((elapsed / DURATION_MS) * 100, 100))
+      if (elapsed < DURATION_MS) {
+        rafId = requestAnimationFrame(step)
       } else {
-        // Trigger shatter animation at exactly 3s
-        setIsShattering(true);
-        // Call onComplete after the shutter animation finishes (e.g., 400ms)
-        setTimeout(() => {
-          if (onComplete) onComplete();
-        }, 400); 
+        setIsShattering(true)
+        timeoutId = window.setTimeout(() => onCompleteRef.current?.(), SHUTTER_MS)
       }
-    };
+    }
+    rafId = requestAnimationFrame(step)
 
-    requestAnimationFrame(step);
-  }, [onComplete]);
+    return () => {
+      cancelAnimationFrame(rafId)
+      window.clearTimeout(timeoutId)
+    }
+  }, [])
 
   return (
-    <div className={`preloader-overlay ${isShattering ? 'shatter' : ''}`}>
-      <video 
-        className="preloader-video" 
-        autoPlay 
-        loop 
-        muted 
-        playsInline
-      >
-        <source src="https://videos.pexels.com/video-files/3129957/3129957-hd_1920_1080_25fps.mp4" type="video/mp4" />
-      </video>
-      <div className="preloader-content">
-        <div className="preloader-counter">
-          {progress.toFixed(2)}%
-        </div>
+    <div className={`preloader-overlay ${isShattering ? 'shatter' : ''}`} role="status" aria-live="polite">
+      <span className="sr-only">{isShattering ? 'Loaded' : 'Loading ApexFlow…'}</span>
+      <img className="preloader-video" src="/media/hero-poster.webp" alt="" />
+      <div className="preloader-content" aria-hidden="true">
+        <div className="preloader-counter">{progress.toFixed(2)}%</div>
         <div className="preloader-label">SYSTEM BOOT SEQUENCE</div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default Preloader;
+export default Preloader

@@ -1,84 +1,68 @@
-import React, { useState, useEffect } from 'react';
-import './Hardware.css';
+import { useEffect, useRef, useState } from 'react'
+import { HARDWARE_STATS, KERNEL_LOG_LINES } from '../content'
+import useInView from '../hooks/useInView'
+import './Hardware.css'
 
-const Hardware = () => {
-  const [logs, setLogs] = useState([
-    "[init] Starting kernel load sequence...",
-    "[sys] Memory check OK. 2048GB addressable.",
-    "[net] Binding to socket 0x00A4..."
-  ]);
+const MAX_LINES = 15
+const INITIAL_LOGS = [
+  '[init] Starting kernel load sequence...',
+  '[sys] Memory check OK. 2048GB addressable.',
+  '[net] Binding to socket 0x00A4...',
+]
 
-  const kernelLogLines = [
-    "[eth0] Link up at 100Gbps, full duplex",
-    "[pci] Found FPGA accelerator at 0000:41:00.0",
-    "[sys] Thread affinity bound to core 0-31",
-    "[mem] Allocating 64GB hugepages for ring buffer",
-    "[algo] Loaded model weights: alpha_v7.3.bin",
-    "[exec] Connecting to NY4 matching engine...",
-    "[exec] TCP_NODELAY set on socket 4",
-    "[poll] Entering busy-wait loop..."
-  ];
+const Hardware = ({ reducedMotion }) => {
+  const sectionRef = useRef(null)
+  const inView = useInView(sectionRef)
+  const [logs, setLogs] = useState(() => INITIAL_LOGS.map((text, id) => ({ id, text })))
 
   useEffect(() => {
+    if (!inView || reducedMotion) return undefined
     const interval = setInterval(() => {
-      setLogs(prev => {
-        const newLine = kernelLogLines[Math.floor(Math.random() * kernelLogLines.length)] 
-                        + ` [${performance.now().toFixed(3)}ms]`;
-        const nextLogs = [...prev, newLine];
-        if (nextLogs.length > 15) nextLogs.shift(); // keep it from growing forever
-        return nextLogs;
-      });
-    }, 150); // fast scrolling
-
-    return () => clearInterval(interval);
-  }, []);
+      setLogs((prev) => {
+        const text = `${KERNEL_LOG_LINES[Math.floor(Math.random() * KERNEL_LOG_LINES.length)]} [${performance.now().toFixed(3)}ms]`
+        const next = [...prev, { id: prev[prev.length - 1].id + 1, text }]
+        return next.length > MAX_LINES ? next.slice(-MAX_LINES) : next
+      })
+    }, 150)
+    return () => clearInterval(interval)
+  }, [inView, reducedMotion])
 
   return (
-    <section className="hardware-section">
-      <div className="hardware-bg">
-        <img 
-          src="https://images.unsplash.com/photo-1591405351990-4726e331f141?w=1600&h=900&fit=crop&q=80&sat=-100&con=20" 
-          alt="Motherboard Macro" 
-          className="hw-bg-img" 
-        />
+    <section className="hardware-section" id="hardware" ref={sectionRef} aria-labelledby="hw-title">
+      <div className="hardware-bg" aria-hidden="true">
+        <img src="/media/hardware-bg.webp" alt="" className="hw-bg-img" loading="lazy" decoding="async" />
         <div className="hw-overlay"></div>
       </div>
 
       <div className="brutalist-container hw-content">
-        <h2 className="section-title">Bare-Metal Execution</h2>
-        
-        <div className="hw-grid">
-          {/* Stats Blocks */}
-          <div className="hw-stat-block">
-            <span className="hw-stat-label">CLOCK CYCLE</span>
-            <span className="hw-stat-value">3.4 GHz</span>
-          </div>
-          <div className="hw-stat-block">
-            <span className="hw-stat-label">L3 CACHE HIT</span>
-            <span className="hw-stat-value">99.8%</span>
-          </div>
-          <div className="hw-stat-block">
-            <span className="hw-stat-label">FPGA GATES</span>
-            <span className="hw-stat-value">8.4M</span>
-          </div>
-          <div className="hw-stat-block">
-            <span className="hw-stat-label">NETWORK HOP</span>
-            <span className="hw-stat-value">1 Switch</span>
-          </div>
+        <h2 className="section-title" id="hw-title">
+          Bare-Metal Execution
+        </h2>
 
-          {/* Code Simulator Block */}
+        <div className="hw-grid">
+          <dl className="hw-stats">
+            {HARDWARE_STATS.map((stat) => (
+              <div className="hw-stat-block" key={stat.label}>
+                <dt className="hw-stat-label">{stat.label.toUpperCase()}</dt>
+                <dd className="hw-stat-value">{stat.value}</dd>
+              </div>
+            ))}
+          </dl>
+
           <div className="hw-code-block">
             <div className="hw-code-header">kernel_sys_log.out</div>
-            <div className="hw-code-body">
-              {logs.map((log, index) => (
-                <div key={index} className="log-line">{log}</div>
+            <div className="hw-code-body" aria-label="Simulated kernel log" role="log">
+              {logs.map((log) => (
+                <div key={log.id} className="log-line">
+                  {log.text}
+                </div>
               ))}
             </div>
           </div>
         </div>
       </div>
     </section>
-  );
-};
+  )
+}
 
-export default Hardware;
+export default Hardware
