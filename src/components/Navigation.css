@@ -3,6 +3,10 @@
   top: 40px;
   right: 40px;
   z-index: 100;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
   background: none;
   border: none;
   color: var(--text-main);
@@ -22,7 +26,7 @@
   width: 100vw;
   height: 100vh;
   background-color: var(--bg-deep); /* Stark black */
-  z-index: 90;
+  z-index: 110;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -36,6 +40,16 @@
   opacity: 1;
   pointer-events: auto;
   visibility: visible;
+}
+
+.nav-overlay[hidden] {
+  display: none;
+}
+
+/* Close button inside the dialog, in the same place as the open button */
+.nav-close {
+  position: absolute;
+  mix-blend-mode: normal;
 }
 
 .nav-menu {
@@ -70,12 +84,19 @@
   z-index: -1;
 }
 
-.nav-link:hover {
+.nav-link:hover,
+.nav-link:focus-visible {
   color: var(--bg-deep);
+  outline: none;
 }
 
-.nav-link:hover::before {
+.nav-link:hover::before,
+.nav-link:focus-visible::before {
   transform: translateY(-50%) scaleX(1);
+}
+
+.nav-link::before {
+  height: 100%;
 }
 
 @media (max-width: 768px) {

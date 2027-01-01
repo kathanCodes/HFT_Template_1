@@ -53,9 +53,18 @@
 }
 
 @keyframes pulse-node {
-  0% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.5); opacity: 0.5; }
-  100% { transform: scale(1); opacity: 1; }
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.5);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 .laser-line {
@@ -67,8 +76,12 @@
   animation: laser-dash 1.5s infinite linear;
 }
 
-.delay-1 { animation-delay: 0.4s; }
-.delay-2 { animation-delay: 0.8s; }
+.delay-1 {
+  animation-delay: 0.4s;
+}
+.delay-2 {
+  animation-delay: 0.8s;
+}
 
 @keyframes laser-dash {
   to {
@@ -101,6 +114,8 @@
 .telemetry-header {
   font-family: monospace;
   font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0;
   color: var(--text-muted);
   margin-bottom: 15px;
   border-bottom: 1px solid #333;
@@ -136,7 +151,9 @@
 .t-bar {
   width: 100%;
   background-color: var(--text-main);
-  transition: height 0.2s ease-out, opacity 0.2s ease-out;
+  transition:
+    height 0.2s ease-out,
+    opacity 0.2s ease-out;
 }
 
 /* Latency Step Chart */
@@ -152,12 +169,13 @@
   flex: 1;
   background-color: transparent;
   border-top: 2px solid var(--text-main);
-  border-right: 1px solid rgba(255,255,255,0.2);
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
   transition: height 0.2s ease-out;
 }
 
 @media (max-width: 768px) {
-  .panel-left, .panel-right {
+  .panel-left,
+  .panel-right {
     position: relative;
     top: auto;
     left: auto;

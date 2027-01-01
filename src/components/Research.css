@@ -1,6 +1,6 @@
 .research-section {
   padding: 120px 0;
-  background-color: var(--bg-deep); 
+  background-color: var(--bg-deep);
   border-top: 1px solid var(--border-sharp);
   border-bottom: 1px solid var(--border-sharp);
 }
@@ -24,8 +24,7 @@
   border-bottom: 1px solid var(--border-sharp);
   background-color: var(--bg-deep);
   color: var(--text-main);
-  cursor: pointer;
-  transition: none; 
+  transition: none;
 }
 
 .research-row:last-child {
@@ -38,7 +37,9 @@
 }
 
 .research-title {
-  font-size: 1.8rem;
+  font-size: clamp(1.25rem, 4.5vw, 1.8rem);
+  overflow-wrap: anywhere;
+  hyphens: auto;
   font-weight: 900;
   margin-bottom: 10px;
   line-height: 1.2;
@@ -61,12 +62,21 @@
   font-family: monospace;
   font-weight: 900;
   font-size: 1.2rem;
+  color: inherit;
+  text-decoration: none;
+  padding: 8px 0;
 }
 
 /* Hover State - Instant Inversion */
-.research-row:hover {
+.research-row:hover,
+.research-row:focus-within {
   background-color: var(--text-main);
   color: var(--bg-deep);
+}
+
+.research-row:focus-within .research-action {
+  outline: 2px solid var(--bg-deep);
+  outline-offset: 4px;
 }
 
 @media (max-width: 900px) {
@@ -74,5 +84,9 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 20px;
+    padding: 24px;
+  }
+  .research-info {
+    padding-right: 0;
   }
 }

@@ -1,33 +1,34 @@
-import React from 'react';
-import './Hero.css';
+import './Hero.css'
 
-const Hero = ({ bootComplete }) => {
+const Hero = ({ bootComplete, reducedMotion }) => {
   return (
-    <section className="hero-section">
-      <video 
-        className="hero-video" 
-        autoPlay 
-        loop 
-        muted 
+    <section className="hero-section" id="top" aria-labelledby="hero-title">
+      <video
+        className="hero-video"
+        src="/media/hero.mp4"
+        poster="/media/hero-poster.webp"
+        autoPlay={!reducedMotion}
+        loop
+        muted
         playsInline
-      >
-        <source src="https://videos.pexels.com/video-files/3129957/3129957-hd_1920_1080_25fps.mp4" type="video/mp4" />
-        Your browser does not support the video tag.
-      </video>
-      <div className="hero-overlay"></div>
-      
+        preload="auto"
+        aria-hidden="true"
+        tabIndex={-1}
+      />
+      <div className="hero-overlay" aria-hidden="true"></div>
+
       <div className={`hero-content ${bootComplete ? 'hero-booted' : ''}`}>
-        <h1 className="hero-headline">
-          Precision<br/>
-          at the speed<br/>
-          of light:
+        <h1 className="hero-headline" id="hero-title">
+          Precision
+          <br />
+          at the speed
+          <br />
+          of light.
         </h1>
-        <p className="hero-subheadline">
-          Execute. Dominate. Scale.
-        </p>
+        <p className="hero-subheadline">Execute. Dominate. Scale.</p>
       </div>
     </section>
-  );
-};
+  )
+}
 
-export default Hero;
+export default Hero

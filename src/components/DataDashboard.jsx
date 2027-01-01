@@ -1,171 +1,158 @@
-import React, { useEffect, useRef } from 'react';
-import './DataDashboard.css';
+import { useEffect, useRef } from 'react'
+import useInView from '../hooks/useInView'
+import { createRandom, generateCandles, jitterBook, nextCandle, priceRange } from '../lib/market'
+import './DataDashboard.css'
 
-const DataDashboard = () => {
-  const canvasRef = useRef(null);
+const NUM_CANDLES = 100
+const BOOK_LEVELS = 40
+const TICK_MS = 120 // a new simulated candle about eight times a second
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+/** Draw the candlestick chart and the depth-of-market heat map. */
+function draw(ctx, width, height, candles, book) {
+  const domWidth = Math.min(200, width * 0.25)
+  const chartWidth = width - domWidth
+  ctx.clearRect(0, 0, width, height)
 
-    const ctx = canvas.getContext('2d');
-    const width = canvas.width;
-    const height = canvas.height;
-    const domWidth = 200; // Width of the Depth of Market heatmap
-    const chartWidth = width - domWidth;
+  // Grid
+  ctx.strokeStyle = '#1a1a1a'
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  for (let x = 0; x <= chartWidth; x += 20) {
+    ctx.moveTo(x + 0.5, 0)
+    ctx.lineTo(x + 0.5, height)
+  }
+  for (let y = 0; y <= height; y += 20) {
+    ctx.moveTo(0, y + 0.5)
+    ctx.lineTo(chartWidth, y + 0.5)
+  }
+  ctx.stroke()
 
-    // Simulation settings
-    const numCandles = 100;
-    const dt = 1;
-    const mu = 0.0001; // Drift
-    const sigma = 0.005; // Volatility
-    
-    // Initial data generation
-    let currentPrice = 1.4500;
-    const candles = [];
-    
-    for (let i = 0; i < numCandles; i++) {
-      let open = currentPrice;
-      let close = open * Math.exp((mu - 0.5 * sigma * sigma) * dt + sigma * Math.sqrt(dt) * ((Math.random() - 0.5) * 2));
-      let high = Math.max(open, close) + Math.random() * 0.002;
-      let low = Math.min(open, close) - Math.random() * 0.002;
-      candles.push({ open, high, low, close });
-      currentPrice = close;
+  // Candles
+  const { min, span } = priceRange(candles)
+  const toY = (price) => height - ((price - min) / span) * height
+  const candleWidth = chartWidth / candles.length
+  candles.forEach((c, i) => {
+    const x = i * candleWidth
+    ctx.strokeStyle = '#555'
+    ctx.beginPath()
+    ctx.moveTo(x + candleWidth / 2, toY(c.high))
+    ctx.lineTo(x + candleWidth / 2, toY(c.low))
+    ctx.stroke()
+    ctx.fillStyle = c.close >= c.open ? '#ffffff' : '#333333'
+    const top = Math.min(toY(c.open), toY(c.close))
+    ctx.fillRect(x + 1, top, Math.max(1, candleWidth - 2), Math.abs(toY(c.open) - toY(c.close)) || 1)
+  })
+
+  // Depth of market
+  const rowHeight = height / book.length
+  book.forEach((val, i) => {
+    const y = i * rowHeight
+    const intensity = Math.floor((val / 100) * 255)
+    ctx.fillStyle = `rgba(${intensity}, ${intensity}, ${intensity}, 0.2)`
+    ctx.fillRect(chartWidth, y, domWidth, rowHeight - 1)
+    ctx.fillStyle = i < book.length / 2 ? 'rgba(255,255,255,0.4)' : 'rgba(100,100,100,0.4)'
+    ctx.fillRect(chartWidth, y, (val / 100) * domWidth, rowHeight - 1)
+  })
+
+  // Last price across the book
+  const lastY = toY(candles[candles.length - 1].close)
+  ctx.strokeStyle = '#fff'
+  ctx.beginPath()
+  ctx.moveTo(chartWidth, lastY)
+  ctx.lineTo(width, lastY)
+  ctx.stroke()
+}
+
+const DataDashboard = ({ reducedMotion }) => {
+  const sectionRef = useRef(null)
+  const canvasRef = useRef(null)
+  const stateRef = useRef(null)
+  const inView = useInView(sectionRef)
+
+  if (stateRef.current == null) {
+    const random = createRandom(42)
+    stateRef.current = {
+      random,
+      candles: generateCandles(NUM_CANDLES, 1.45, random, { wick: 0.002 }),
+      book: Array.from({ length: BOOK_LEVELS }, () => random() * 100),
+      size: { width: 0, height: 0 },
     }
+  }
 
-    // DOM state
-    let orderBook = Array(40).fill(0).map(() => Math.random() * 100);
+  // Keep the canvas sharp: match its backing store to its CSS size × devicePixelRatio.
+  useEffect(() => {
+    const canvas = canvasRef.current
+    const state = stateRef.current
+    const resize = () => {
+      const { width, height } = canvas.getBoundingClientRect()
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      canvas.width = Math.round(width * dpr)
+      canvas.height = Math.round(height * dpr)
+      const ctx = canvas.getContext('2d')
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      state.size = { width, height }
+      draw(ctx, width, height, state.candles, state.book)
+    }
+    resize()
+    if (typeof ResizeObserver === 'undefined') return undefined
+    const observer = new ResizeObserver(resize)
+    observer.observe(canvas)
+    return () => observer.disconnect()
+  }, [])
 
-    const drawGrid = () => {
-      ctx.strokeStyle = '#1a1a1a';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let x = 0; x <= chartWidth; x += 20) {
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, height);
+  // Animate only while visible, and never for reduced motion.
+  useEffect(() => {
+    if (!inView || reducedMotion) return undefined
+    const canvas = canvasRef.current
+    const ctx = canvas.getContext('2d')
+    const state = stateRef.current
+    let rafId = 0
+    let last = 0
+    const frame = (time) => {
+      if (time - last >= TICK_MS) {
+        last = time
+        state.candles.shift()
+        state.candles.push(nextCandle(state.candles[state.candles.length - 1].close, state.random))
+        state.book = jitterBook(state.book, state.random)
+        draw(ctx, state.size.width, state.size.height, state.candles, state.book)
       }
-      for (let y = 0; y <= height; y += 20) {
-        ctx.moveTo(0, y);
-        ctx.lineTo(chartWidth, y);
-      }
-      ctx.stroke();
-    };
-
-    let animationFrameId;
-
-    const render = () => {
-      ctx.clearRect(0, 0, width, height);
-      drawGrid();
-
-      // Update data via GBM
-      const lastClose = candles[candles.length - 1].close;
-      let open = lastClose;
-      let rand = (Math.random() + Math.random() + Math.random() - 1.5) * 2; // Approximated normal dist
-      let close = open * Math.exp((mu - 0.5 * sigma * sigma) * dt + sigma * Math.sqrt(dt) * rand);
-      let high = Math.max(open, close) + Math.random() * 0.001;
-      let low = Math.min(open, close) - Math.random() * 0.001;
-      
-      candles.shift();
-      candles.push({ open, high, low, close });
-
-      // Auto-scaling
-      const allPrices = candles.flatMap(c => [c.high, c.low]);
-      const minPrice = Math.min(...allPrices);
-      const maxPrice = Math.max(...allPrices);
-      const range = maxPrice - minPrice || 1;
-
-      const candleWidth = chartWidth / numCandles;
-
-      // Draw Candlesticks
-      for (let i = 0; i < numCandles; i++) {
-        const c = candles[i];
-        const x = i * candleWidth;
-        
-        const yOpen = height - (((c.open - minPrice) / range) * height);
-        const yClose = height - (((c.close - minPrice) / range) * height);
-        const yHigh = height - (((c.high - minPrice) / range) * height);
-        const yLow = height - (((c.low - minPrice) / range) * height);
-
-        // Wick
-        ctx.strokeStyle = '#555';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(x + candleWidth / 2, yHigh);
-        ctx.lineTo(x + candleWidth / 2, yLow);
-        ctx.stroke();
-
-        // Body
-        ctx.fillStyle = c.close >= c.open ? '#ffffff' : '#333333';
-        ctx.fillRect(x + 1, Math.min(yOpen, yClose), candleWidth - 2, Math.abs(yOpen - yClose) || 1);
-      }
-
-      // Draw DOM Heatmap (Right Side)
-      // Slightly animate orderbook
-      orderBook = orderBook.map(v => Math.max(0, Math.min(100, v + (Math.random() - 0.5) * 10)));
-      
-      const rowHeight = height / orderBook.length;
-      for (let i = 0; i < orderBook.length; i++) {
-        const val = orderBook[i];
-        const y = i * rowHeight;
-        
-        // Background color based on density (white to grey)
-        const intensity = Math.floor((val / 100) * 255);
-        ctx.fillStyle = `rgba(${intensity}, ${intensity}, ${intensity}, 0.2)`;
-        ctx.fillRect(chartWidth, y, domWidth, rowHeight - 1);
-
-        // Bar length
-        ctx.fillStyle = i < 20 ? 'rgba(255,255,255,0.4)' : 'rgba(100,100,100,0.4)'; // Ask vs Bid simulation
-        ctx.fillRect(chartWidth, y, (val / 100) * domWidth, rowHeight - 1);
-      }
-
-      // Current Price Line across DOM
-      const currentY = height - (((candles[numCandles - 1].close - minPrice) / range) * height);
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(chartWidth, currentY);
-      ctx.lineTo(width, currentY);
-      ctx.stroke();
-
-      animationFrameId = window.requestAnimationFrame(render);
-    };
-
-    render();
-
-    return () => {
-      window.cancelAnimationFrame(animationFrameId);
-    };
-  }, []);
+      rafId = requestAnimationFrame(frame)
+    }
+    rafId = requestAnimationFrame(frame)
+    return () => cancelAnimationFrame(rafId)
+  }, [inView, reducedMotion])
 
   return (
-    <section className="dashboard-section brutalist-section">
+    <section className="dashboard-section brutalist-section" id="markets" ref={sectionRef} aria-labelledby="dash-title">
       <div className="brutalist-container">
         <div className="dashboard-header">
-          <h2 className="section-title" style={{border: 'none', margin: 0, padding: 0}}>Market Microstructure</h2>
-          <div className="dashboard-meta">
-            <span className="meta-label">LATENCY</span>
-            <span className="meta-value">0.02ms</span>
-            <span className="meta-label">NODE</span>
-            <span className="meta-value">NY4-A</span>
-          </div>
+          <h2 className="section-title section-title--bare" id="dash-title">
+            Market Microstructure
+          </h2>
+          <dl className="dashboard-meta">
+            <dt className="meta-label">LATENCY</dt>
+            <dd className="meta-value">0.02ms</dd>
+            <dt className="meta-label">NODE</dt>
+            <dd className="meta-value">NY4-A</dd>
+          </dl>
         </div>
 
         <div className="canvas-wrapper">
-          <canvas 
-            ref={canvasRef} 
-            width={1200} 
-            height={500} 
+          <canvas
+            ref={canvasRef}
             className="bloomberg-canvas"
+            role="img"
+            aria-label="Simulated candlestick price chart with a depth-of-market heat map. Illustrative data only."
           />
-          {/* Hardware-accelerated DOM overlay labels */}
-          <div className="dom-labels">
+          <div className="dom-labels" aria-hidden="true">
             <span>ASK (L2)</span>
-            <span style={{color: '#666'}}>BID (L2)</span>
+            <span className="dom-labels__bid">BID (L2)</span>
           </div>
+          <span className="canvas-badge">SIMULATED DATA</span>
         </div>
       </div>
     </section>
-  );
-};
+  )
+}
 
-export default DataDashboard;
+export default DataDashboard

@@ -1,15 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
-
 :root {
   /* Brutalist Palette */
   --bg-deep: #000000;
   --bg-panel: #111111;
   --bg-panel-hover: #1a1a1a;
   --text-main: #ffffff;
-  --text-muted: #888888;
+  --text-muted: #9a9a9a; /* 7.4:1 on black */
   --border-sharp: #333333;
   --accent-color: #ffffff;
-  
+
   /* Sharp Transitions */
   --ease-brutal: cubic-bezier(0.19, 1, 0.22, 1);
   --transition-fast: 0.2s var(--ease-brutal);
@@ -20,6 +18,26 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: 24px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+ul {
+  list-style: none;
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
 }
 
 body {
@@ -46,7 +64,12 @@ body {
   background: var(--text-main);
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: -0.02em;
@@ -67,5 +90,73 @@ h1, h2, h3, h4, h5, h6 {
 @media (max-width: 768px) {
   .brutalist-container {
     padding: 0 20px;
+  }
+}
+
+/* ---------- Section headings ---------- */
+
+.section-title {
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  line-height: 1;
+  color: var(--text-main);
+  padding-bottom: 20px;
+  margin-bottom: 40px;
+  border-bottom: 1px solid var(--border-sharp);
+}
+
+.section-title--bare {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------- Accessibility utilities ---------- */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 10000;
+  padding: 10px 16px;
+  background: var(--text-main);
+  color: var(--bg-deep);
+  font-weight: 700;
+  text-transform: uppercase;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--text-main);
+  outline-offset: 3px;
+}
+
+main:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
